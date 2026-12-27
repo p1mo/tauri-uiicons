@@ -1,7 +1,7 @@
 [package]
 name = "tauri-uiicons"
 links = "tauri-uiicons"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "Tauri plugin that embeds SVG icons with the uiicons crate"
 license = "MIT OR Apache-2.0"
