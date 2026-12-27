@@ -152,3 +152,7 @@ dist
 .yarn/install-state.gz
 .pnp.*
 
+
+# uiicons cache and generated schema
+.uiicons/
+gen/

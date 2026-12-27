@@ -1,122 +1,108 @@
-<center><h1>tauri-uiicons</h1></center>
+# tauri-uiicons
 
-<center class="display: flex; align-items: center; justify-content: center; width: 100%; gap: 5px;">
-<h3>SVG Icons as HTMLElement</h3>
-</center>
+Tauri plugin that embeds a chosen set of SVG icons and serves them to a `<ui-icon>` element.
 
-<center class="display: flex; align-items: center; justify-content: center; width: 100%; gap: 5px;">
-    <span style="display: inline-block;">
-        <a href="https://crates.io/crates/tauri-uiicons">
-            <img src="https://img.shields.io/crates/v/tauri-uiicons?style=flat-square">
-        </a>
-    </span>
-</center>
+Icon selection, download, and packing are done by the [`uiicons`](https://crates.io/crates/uiicons) crate. This plugin registers a custom protocol and injects the element. It does not vendor icon artwork.
 
-<div align="center">
+## Install
 
-| IconSet           | Website                           | Github                                            |
-|:------------------|:----------------------------------|:--------------------------------------------------|
-| tabler            | https://tabler.io                 | https://github.com/tabler/tabler-icons            |
-| simple-icons      | https://simpleicons.org           | https://github.com/simple-icons/simple-icons      |
-| feather           | https://feathericons.com/         | https://github.com/feathericons/feather           |
-| material-design   | https://fonts.google.com/icons    | https://github.com/google/material-design-icons   |
-| lucide            | https://lucide.dev                | https://github.com/lucide-icons/lucide            |
-| heroicons         | https://heroicons.com             | https://github.com/tailwindlabs/heroicons         |
-| bootstrap         | https://icons.getbootstrap.com    | https://github.com/twbs/icons                     |
-| remixicon         | https://remixicon.com             | https://github.com/Remix-Design/RemixIcon         |
-| iconoir           | https://iconoir.com               | https://github.com/iconoir-icons/iconoir          |
-| phosphor          | https://phosphoricons.com         | https://github.com/phosphor-icons/core            |
-| thesvg            | https://thesvg.org                | https://github.com/glincker/thesvg                |
-| devicons          | https://devicon.dev               | https://github.com/devicons/devicon               |
-
-</div>
-
-
-#### `Cargo.toml`
 ```toml
-    [dependencies]
-    tauri-uiicons = { version = "0.1.2", features = [ "build" ] }
+[build-dependencies]
+tauri-uiicons = { version = "0.2", features = ["build"] }
 
-    [dependencies]
-    tauri-uiicons = "0.1.2"
+[dependencies]
+tauri-uiicons = "0.2"
 ```
 
+Put the `build` feature on the **build-dependency** only. That keeps the downloader out of the application binary.
 
-#### `main.rs`
-```rust
-    .plugin(tauri_uiicons::init(include_bytes!("../gen/uiicons.bin")))
-```
+## Select icons
 
+`uiicons.json` at the application root (this file is yours; the build does not create one):
 
-#### `build.rs`
-```rust
-    fn main() {
-        tauri_uiicons::build(); 
-        tauri_build::build()
-    }
-```
-
-
-#### `tauri-plugin-icons.json`
 ```json
-    {
-        "$schema": "gen/schemas/uiicons.json",
-        "component": {
-            "name": "ui-icon",
-            "uiName": "home",
-            "uiSize": "24px",
-            "uiColor": "stroke"
-        },
-        "icons": [ 
-
-            {
-                "source": "ICON_SET",
-                "icon"  : "REAL_ICON_NAME",
-                "name"  : "CUSTOM_ICON_NAME"
-            },
-
-            {
-            "source": "tabler-outline",
-            "icon"  : "user",
-            "name"  : "home_outline"
-            },
-            {
-            "source": "simple-icons",
-            "icon"  : "debian",
-            "name"  : "brand_debian"
-            },
-            {
-            "source": "feather",
-            "icon"  : "activity",
-            "name"  : "activity"
-            },
-            {
-            "source": "md-sharp",
-            "icon"  : "action/accessible",
-            "name"  : "act_accessible"
-            }
-        ]
+{
+  "$schema": ".uiicons/uiicons.schema.json",
+  "component": {
+    "name": "ui-icon",
+    "icon": "home",
+    "size": "24px",
+    "color": "stroke"
+  },
+  "icons": {
+    "home": { "source": "lucide", "icon": "home" },
+    "brand_debian": { "source": "simple-icons", "icon": "debian" },
+    "activity": { "source": "feather", "icon": "activity" },
+    "act_accessible": {
+      "source": "google",
+      "icon": "action/accessible",
+      "kind": "sharp"
     }
+  }
+}
 ```
 
+`color` is the CSS mode (`stroke`, `fill`, or `none`), not a provider style. `kind` inside `component` means the same thing. `kind` on an icon selects the provider style (`outline`, `filled`, `bold`, ...).
 
-#### `index.html`
+Provider ids ignore dashes, underscores, and case, so `simple-icons` and `simpleicons` are the same source. Names, kinds, and licenses are documented by `uiicons`.
+
+### 0.1 config
+
+0.1 used `tauri-plugin-icons.json` and folded the style into `source`. 0.2 uses `uiicons.json`:
+
+| 0.1 `source` | 0.2 |
+| --- | --- |
+| `tabler-outline` | `"source": "tabler", "kind": "outline"` |
+| `tabler-filled` | `"source": "tabler", "kind": "filled"` |
+| `md` / `md-outline` / `md-round` / `md-sharp` | `"source": "google"` plus `kind` `filled`, `outlined`, `round`, or `sharp` |
+| `heroicons-solid` | `"source": "heroicons", "kind": "solid"` |
+| `phosphor-bold` | `"source": "phosphor", "kind": "bold"` |
+
+The icon's `name` is now the JSON key.
+
+## Build
+
+`build.rs`:
+
+```rust
+fn main() {
+    if let Err(err) = tauri_uiicons::build() {
+        eprintln!("{err}");
+        std::process::exit(1);
+    }
+    tauri_build::build();
+}
+```
+
+`tauri_uiicons::build()` calls `uiicons::build()`. Missing SVGs are downloaded into `.uiicons/cache`. A cache that already matches the config does not open a socket. Refresh explicitly with `uiicons-update` from the `uiicons` crate, or `tauri_uiicons::update()` (same `build` feature).
+
+## Runtime
+
+```rust
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_uiicons::init!())
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+`init!` must be expanded in the package whose `build.rs` called `build()`. It loads the pack `uiicons` wrote and the element script generated from the `component` block.
+
 ```html
-    <ui-icon name="home_outline"></ui-icon>
-    <ui-icon name="brand_debian"></ui-icon>
-    <ui-icon name="activity"></ui-icon>
-    <ui-icon name="act_accessible"></ui-icon>
+<ui-icon name="home"></ui-icon>
+<ui-icon name="brand_debian" color="fill" size="32px"></ui-icon>
+<ui-icon name="act_accessible"></ui-icon>
 ```
 
----
+The element fetches `uiicons://` (via Tauri's `convertFileSrc`). Aliases and provider-qualified names resolve to the same bytes:
 
-## Auto Generated
+```html
+<ui-icon name="lucide:house"></ui-icon>
+```
 
-#### `src/tauri-plugin-icons.json`
->this file is auto-generated (once for you) and has a schema. you can edit it and add icons
+To embed a pack you built yourself, call `tauri_uiicons::init(icons)` with an [`uiicons::EmbeddedIcons`](https://docs.rs/uiicons/latest/uiicons/struct.EmbeddedIcons.html).
 
-#### `gen/schemas/uiicons.json`
->is the schema file
+## License
 
-#### `gen/uiicons.bin`
->holds the icons
+The crate is MIT OR Apache-2.0. Icon artwork is not part of that license. Read the `uiicons` `LICENSES.md` before redistributing SVGs.
