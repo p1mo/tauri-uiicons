@@ -1,89 +1,57 @@
 use std::sync::Arc;
-use tauri::Runtime as TauriRuntime;
+
 use tauri::http::{header, Response, StatusCode};
-use tauri::plugin::{ Builder as PluginBuilder, TauriPlugin };
-   
+use tauri::plugin::{Builder as PluginBuilder, TauriPlugin};
+use tauri::Runtime;
+use uiicons::EmbeddedIcons;
 
+use crate::lookup::{bytes_for, NOT_FOUND_SVG};
+use crate::script::{self, ComponentOptions};
 
-
-
-fn get_component_config() -> super::types::Config {
-    let bytes = std::fs::read_to_string(std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("tauri-plugin-icons.json")).unwrap();
-    let config: super::types::Config = serde_json::from_str(&bytes).unwrap();
-    config
+/// Decode a pack produced by `build` (enable the `build` feature in `build.rs`).
+///
+/// # Panics
+///
+/// Panics if `bytes` is not an `uiicons` pack. [`crate::init!`] uses this after
+/// a successful build. Prefer [`EmbeddedIcons::try_load`] for any other source.
+#[must_use]
+pub fn load(bytes: &[u8]) -> EmbeddedIcons {
+    EmbeddedIcons::load(bytes)
 }
 
-
-fn load_bytes(bytes: &'static [u8]) -> std::io::Result<super::types::IconCollection> {
-    let data: super::types::IconCollection = bincode::deserialize(&bytes[..]).unwrap();
-    Ok(data)
+/// Register the plugin with the default `<ui-icon>` element.
+///
+/// `icons` is the pack from [`load`] or from [`uiicons::IconPackBuilder`].
+/// The element reads SVGs from the `uiicons` custom protocol.
+pub fn init<R: Runtime>(icons: EmbeddedIcons) -> TauriPlugin<R> {
+    let script = script::render(&ComponentOptions::default()).expect("default element script");
+    init_with(icons, script)
 }
 
-
-fn get_icon(mut path: &str, icons: &super::types::IconCollection) -> Option<Vec<u8>> {
-        if path.starts_with("/") {
-            path = path.strip_prefix("/").unwrap();
-        }
-        if path.starts_with("./") {
-            path = path.strip_prefix("./").unwrap();
-        }
-        if path.ends_with(".svg") {
-            path = path.strip_suffix(".svg").unwrap();
-        }
-        for (key, file) in icons {
-            if path == key {
-                return Some(file.2.clone());
-            }
-        }
-        None
-}
-
-
-
-
-
-
-
-
-pub fn init<R: TauriRuntime>(bytes: &'static [u8]) -> TauriPlugin<R> {
-
-    let config = get_component_config();
-    let icons = Arc::new(load_bytes(bytes).unwrap());
-    let mut js_script = include_str!("../components/element.js").to_string();
-
-    js_script = js_script.replace("[UI_NAME]", &config.component.ui_name);
-    js_script = js_script.replace("[UI_SIZE]", &config.component.ui_size);
-    js_script = js_script.replace("[UI_COLOR]", &config.component.ui_color);
-    js_script = js_script.replace("[COMPONENT_NAME]", &config.component.name);
-
+/// [`init`] with an element script already rendered from `uiicons.json`.
+///
+/// `init!` passes the script written by `build`.
+pub fn init_with<R: Runtime>(icons: EmbeddedIcons, script: impl Into<String>) -> TauriPlugin<R> {
+    let icons = Arc::new(icons);
     PluginBuilder::<R>::new("uiicons")
-        .invoke_handler(tauri::generate_handler![])
-        .js_init_script(js_script)
+        .js_init_script(script.into())
         .register_uri_scheme_protocol("uiicons", move |_app, request| {
-            if let Some(icon) = get_icon(request.uri().path(), icons.as_ref()) {
-                return response(
-                    StatusCode::OK, 
-                    "image/svg+xml", 
-                    icon.to_vec()
-                );
+            let path = request.uri().path();
+            match bytes_for(&icons, path) {
+                Some(svg) => svg_response(StatusCode::OK, svg.to_vec()),
+                None => svg_response(StatusCode::NOT_FOUND, NOT_FOUND_SVG.to_vec()),
             }
-            return response(
-                StatusCode::OK, 
-                "image/svg+xml", 
-                get_icon("internal-error-404", &icons).unwrap().to_vec()
-            );
         })
-    .build()
+        .build()
 }
 
-
-
-
-fn response(status : StatusCode, mime : &str, data : Vec<u8>) -> Response<Vec<u8>> {
+fn svg_response(status: StatusCode, data: Vec<u8>) -> Response<Vec<u8>> {
     Response::builder()
-        .header("Access-Control-Allow-Origin", "*")
         .status(status)
-        .header(header::CONTENT_TYPE, mime)
+        .header(header::CONTENT_TYPE, "image/svg+xml")
+        .header("Access-Control-Allow-Origin", "*")
+        .header(header::CACHE_CONTROL, "public, max-age=31536000, immutable")
+        .header("X-Content-Type-Options", "nosniff")
         .body(data)
-        .unwrap() 
+        .expect("svg response")
 }

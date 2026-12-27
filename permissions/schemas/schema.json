@@ -295,16 +295,10 @@
       "type": "string",
       "oneOf": [
         {
-          "description": "Enables the on_input command without any pre-configured scope.",
+          "description": "Default permissions for the embedded SVG icon plugin.",
           "type": "string",
-          "const": "allow-on-input",
-          "markdownDescription": "Enables the on_input command without any pre-configured scope."
-        },
-        {
-          "description": "Denies the on_input command without any pre-configured scope.",
-          "type": "string",
-          "const": "deny-on-input",
-          "markdownDescription": "Denies the on_input command without any pre-configured scope."
+          "const": "default",
+          "markdownDescription": "Default permissions for the embedded SVG icon plugin."
         }
       ]
     }
