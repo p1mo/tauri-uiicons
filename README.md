@@ -1,42 +1,8 @@
+
+
 <div align="center">
 
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 960 312" role="img" aria-labelledby="heroTitle heroDesc">
-  <title id="heroTitle">tauri-uiicons</title>
-  <desc id="heroDesc">Letterpress card. Four stamped icons and a ui-icon element.</desc>
-  <rect width="960" height="312" rx="28" fill="#f3ecdf"/>
-  <rect x="18" y="18" width="924" height="276" rx="18" fill="none" stroke="#1c1915" stroke-width="1.5"/>
-  <path d="M36 52H58M36 52V74M924 52H902M924 52V74M36 260H58M36 260V238M924 260H902M924 260V238" fill="none" stroke="#1c1915" stroke-width="1.5"/>
-  <text x="480" y="78" text-anchor="middle" fill="#1c1915" font-family="Palatino, Georgia, serif" font-size="46" font-weight="700">tauri-uiicons</text>
-  <text x="480" y="108" text-anchor="middle" fill="#5c5348" font-family="Palatino, Georgia, serif" font-size="16">Pick the SVGs. Stamp them into the binary. Use them as elements.</text>
-
-  <g transform="translate(232,132)">
-    <rect width="78" height="78" rx="12" fill="#1c1915"/>
-    <path d="M22 40 L39 26 L56 40 V58 H46 V46 H32 V58 H22 Z" fill="none" stroke="#f3ecdf" stroke-width="2.2" stroke-linejoin="round"/>
-  </g>
-  <g transform="translate(338,132)">
-    <rect width="78" height="78" rx="12" fill="#1c1915"/>
-    <path d="M43 24 L28 44 H38 L34 60 L52 38 H41 Z" fill="#f3ecdf"/>
-  </g>
-  <g transform="translate(444,132)">
-    <rect width="78" height="78" rx="12" fill="#d8432a"/>
-    <path d="M39 26 L54 32 V44 C54 54 47 60 39 62 C31 60 24 54 24 44 V32 Z" fill="#f3ecdf"/>
-  </g>
-  <g transform="translate(550,132)">
-    <rect width="78" height="78" rx="12" fill="#1c1915"/>
-    <circle cx="39" cy="41" r="16" fill="none" stroke="#f3ecdf" stroke-width="2.2"/>
-    <circle cx="39" cy="41" r="5" fill="#f3ecdf"/>
-  </g>
-  <g transform="translate(656,140)">
-    <circle cx="36" cy="36" r="34" fill="none" stroke="#d8432a" stroke-width="2"/>
-    <circle cx="36" cy="36" r="28" fill="none" stroke="#d8432a" stroke-width="1"/>
-    <text x="36" y="41" text-anchor="middle" fill="#d8432a" font-family="Palatino, Georgia, serif" font-size="13" font-weight="700">SVG</text>
-  </g>
-
-  <rect x="230" y="230" width="500" height="36" rx="8" fill="#1c1915"/>
-  <text x="480" y="253" text-anchor="middle" fill="#f3ecdf" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15"><ui-icon name="home" size="24px" color="stroke"></text>
-</svg>
-
-<br/>
+<img src="assets/hero.png" alt="tauri-uiicons. Pick the SVGs. Stamp them into the binary. Use them as elements." width="920">
 
 [![version](https://img.shields.io/badge/version-0.2.0-1c1915?style=for-the-badge)](https://crates.io/crates/tauri-uiicons)
 [![tauri](https://img.shields.io/badge/tauri-2.13-1c1915?style=for-the-badge&logo=tauri&logoColor=24C8DB)](https://v2.tauri.app)
